@@ -23,6 +23,11 @@ Bar, launcher, control center, settings window, notifications and lock screen, a
 | ![The settings window, searching for look](docs/settings.png) | ![The lock screen with a large clock](docs/lock.png) |
 | **Settings.** A window for everything, with a search. | **Lock screen.** The fire keeps burning. |
 
+**Every icon in the bar has a small panel of its own.** Click it to join a Wi-Fi network, connect your headphones, pick the
+speakers, or see how long the battery lasts. The wheel over brightness and volume changes them right away.
+
+![Small panels under their icons in the bar: Wi-Fi networks, Bluetooth devices, messages and the battery](docs/panels.png)
+
 It is light, too. On a 2020 laptop with Intel graphics the moving cave takes about 2% of one CPU core and 3% of the GPU.
 On battery it rests behind windows, and it stops in the power saver profile.
 

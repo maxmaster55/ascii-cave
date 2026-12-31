@@ -37,11 +37,13 @@ Variants {
             property string text
             property int textCols: 99
             property int pad: 0 // blanks on both sides, for a chip that stands on the line
+            property string pop // its small panel, see Drop.qml
             property bool wheel: false
             signal turned(int steps)
 
             width: content.width + Theme.x(2 * pad)
-            color: hot ? Theme.text : Theme.ground
+            color: hot ? Theme.text : pop && Panels.pop === pop && Panels.popScreen === bar.modelData ? Theme.raised : Theme.ground
+            onPressed: if (pop) Panels.drop(pop, bar.modelData, mapToItem(null, width / 2, 0).x)
 
             Row {
                 id: content
@@ -117,7 +119,7 @@ Variants {
                 pic: Notifs.dnd ? "moon" : "bell"
                 text: !news ? "" : Notifs.unread > 99 ? "99+" : Notifs.unread
                 ink: news ? Theme.accent : Theme.dim
-                onPressed: Panels.toggle("control")
+                pop: "messages"
             }
             Repeater { // the tray: apps that run in the background
                 model: SystemTray.items
@@ -140,17 +142,17 @@ Variants {
                 visible: Machine.has("tailscale")
                 pic: "tailnet"
                 ink: Net.tailnet ? Theme.teal : Theme.faint
-                onPressed: Machine.has("pixelscale") ? Quickshell.execDetached(["pixelscale", "toggle"]) : Panels.toggle("control")
+                pop: "tailnet"
             }
-            Chip { pic: "wifi"; level: Net.wifiLevel; ink: Net.wifiOn ? Theme.text : Theme.faint; onPressed: Panels.toggle("control") }
-            Chip { pic: "bluetooth"; ink: Blue.on ? Theme.teal : Theme.faint; onPressed: Panels.toggle("control") }
+            Chip { pic: "wifi"; level: Net.wifiLevel; ink: Net.wifiOn ? Theme.text : Theme.faint; pop: "wifi" }
+            Chip { pic: "bluetooth"; ink: Blue.on ? Theme.teal : Theme.faint; pop: "bluetooth" }
             Chip {
                 visible: Light.can
                 pic: "sun"
                 text: bar.percent(Light.percent)
                 wheel: true
                 onTurned: steps => Light.set(bar.turn(Light.percent, steps, 1))
-                onPressed: Panels.toggle("control")
+                pop: "screen"
             }
             Chip {
                 readonly property var icon: Icons.volume(Sound.volume, Sound.muted)
@@ -160,7 +162,7 @@ Variants {
                 ink: Sound.muted ? Theme.dim : Theme.text
                 wheel: true
                 onTurned: steps => Sound.setVolume(bar.turn(Sound.volume, steps, 0))
-                onPressed: Panels.toggle("control")
+                pop: "sound"
             }
             Chip {
                 visible: Power.percent > 0 // 0: there is no battery
@@ -168,7 +170,7 @@ Variants {
                 level: Icons.batteryLevel(Power.percent)
                 fill: Words.batteryInk
                 text: bar.percent(Power.percent)
-                onPressed: Panels.toggle("control")
+                pop: "battery"
             }
             Chip { pic: "gear"; onPressed: Panels.toggle("settings") }
         }

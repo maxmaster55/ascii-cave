@@ -9,7 +9,7 @@ PanelWindow {
     property string name     // its switch in Panels
     property Item panel
     default property alias content: walk.data
-    function close() { Panels[name] = false; }
+    function close() { Panels[name] = name === "pop" ? "" : false; }
 
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore

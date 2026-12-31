@@ -10,7 +10,7 @@ Scope {
     property string kind // volume, light, or empty while nothing is shown
 
     function show(what) {
-        if (starting.running || Panels.locked || Panels.control || Panels.settings) return;
+        if (starting.running || Panels.locked || Panels.control || Panels.settings || Panels.pop) return;
         kind = what;
         stay.restart();
     }

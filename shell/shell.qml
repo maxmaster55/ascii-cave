@@ -12,5 +12,6 @@ ShellRoot {
     Lock {}
     LazyLoader { active: Panels.launcher; Launcher {} }
     LazyLoader { active: Panels.control; Control {} }
+    LazyLoader { active: Panels.pop !== ""; Drop {} }
     LazyLoader { active: Panels.settings; Settings {} }
 }

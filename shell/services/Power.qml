@@ -32,6 +32,8 @@ Singleton {
     readonly property string limitName: limitAt ? "stop charging at " + limitAt + "%" : "stop charging early"
     readonly property bool hasCard: Machine.slot !== ""
     readonly property bool cardOn: !["", "D3cold"].includes(slot.text().trim()) // the NVIDIA card has power
+    readonly property int left: (unplugged ? UPower.displayDevice.timeToEmpty : UPower.displayDevice.timeToFull) || 0 // seconds, 0: not known
+    readonly property real watts: Math.abs(UPower.displayDevice.changeRate) || 0
     property bool awake: false          // no sleep while idle; the bar holds the inhibitor
 
     function setProfile(name) {
@@ -66,7 +68,7 @@ Singleton {
         "org.freedesktop.UPower.Device"]
 
     // Quickshell does not know the limit, so ask UPower itself.
-    readonly property bool asked: battery !== null && (Panels.control || Panels.settings)
+    readonly property bool asked: battery !== null && (Panels.control || Panels.settings || Panels.pop === "battery")
     onAskedChanged: if (asked) getter.running = true
     Process {
         id: getter

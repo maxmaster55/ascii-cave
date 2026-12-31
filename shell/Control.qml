@@ -9,9 +9,6 @@ Sheet {
     name: "control"
     panel: frame
 
-    Component.onCompleted: Notifs.seen()
-    Connections { target: Notifs; function onHistoryChanged() { Notifs.seen(); } }
-
     Frame {
         id: frame
         readonly property int wide: 52 // characters inside
@@ -114,44 +111,7 @@ Sheet {
             onPressed: Notifs.clear()
         }
         T { x: Theme.x(3); y: Theme.y(30); visible: !Notifs.history.length; text: "No messages. Only the fire."; color: Theme.dim }
-        Scroll {
-            x: Theme.x(3)
-            y: Theme.y(30)
-            width: Theme.x(frame.wide)
-            height: Theme.y(10)
-            spacing: Theme.cellH
-            Repeater {
-                // by id, so that a new message leaves the others and the keyboard where they are
-                model: ScriptModel { values: Notifs.history.map(m => m.id) }
-                Item {
-                    id: note
-                    required property var modelData
-                    readonly property var message: Notifs.history.find(m => m.id === modelData) ?? { app: "", at: "", text: "", actions: [] }
-                    width: Theme.x(frame.wide)
-                    height: words.height
-                    T { id: app; text: note.message.app.slice(0, 32); color: note.message.critical ? Theme.warn : Theme.accent }
-                    T { x: app.width + Theme.x(2); text: note.message.at; color: Theme.dim }
-                    Button { x: parent.width - width; text: "x"; ink: Theme.dim; onPressed: Notifs.dismiss(note.modelData) }
-                    Column {
-                        id: words
-                        topPadding: Theme.cellH
-                        T { width: Theme.x(frame.wide); wrapMode: Text.Wrap; maximumLineCount: 6; text: note.message.text }
-                        Row {
-                            spacing: Theme.cellW
-                            Repeater {
-                                model: note.message.actions
-                                Button {
-                                    required property var modelData
-                                    text: modelData.text.slice(0, 40)
-                                    ink: Theme.accent
-                                    onPressed: Notifs.act(note.modelData, modelData.id)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        Messages { x: Theme.x(3); y: Theme.y(30); cols: frame.wide; height: Theme.y(10) }
 
         // "yes" stands where no button was, so a double click cannot switch the laptop off.
         Ask { id: ask; x: Theme.x(3); y: Theme.y(43) }
