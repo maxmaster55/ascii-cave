@@ -3,8 +3,8 @@
 const float LAST = 2.5, HIT = .5;   // seconds: all of it, and until the spark lands
 const int RAMP[9] = int[9](46, 58, 45, 61, 43, 42, 35, 37, 64);
 void main() {
-  ivec2 c = pixel() / CELL; vec2 p = middle(c), size = uGrid * vec2(1., 2.), fire = FIRE / GRID / vec2(1., 2.) * size;
-  float t = uT * LAST, since = t - HIT; o = vec4(uGround.rgb, 1.);
+  ivec2 c = cell(); vec2 p = middle(c), size = uGrid * vec2(1., 2.), fire = FIRE / GRID / vec2(1., 2.) * size;
+  float t = uT * LAST, since = t - HIT; o = letter(32, uGround.rgb, 1.);
 
   if (since < 0.) {
     float fall = fire.y * pow(t / HIT, 2.), above = fall - p.y;

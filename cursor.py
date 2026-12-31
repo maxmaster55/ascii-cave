@@ -2,7 +2,8 @@
 
     cursor.py OUT COLOURS_JSON     OUT: a theme's folder, or a .png with all shapes
 
-Hot at the tip, then the accent. look.py runs it, with the colours. Needs xcursorgen.
+Hot at the tip, then the accent. The arrow burns inside and drops sparks, the hand has a hot fingertip, and waiting
+is a campfire; with "still" in the colours nothing moves, to save power. look.py runs it, with the colours. Needs xcursorgen.
 """
 import json
 import struct
@@ -77,28 +78,34 @@ UP = r"""
 /|\
  |
  |"""
-SPINNER = r"""
-/~\
-| |
-\_/"""
-AROUND = [(0, 0), (1, 0), (2, 0), (2, 1), (2, 2), (1, 2), (0, 2), (0, 1)]  # its letters, clockwise
+FIRES = [  # over two logs
+    "  '  \n .^  \n (*) \n(*^*)\n-===-",
+    " '   \n  ^. \n (^* \n(**^)\n-===-",
+    "   ' \n '*  \n *^) \n(^**)\n-===-",
+    "  .  \n  ^' \n (*) \n(*^*)\n-===-",
+]
 
 
-def drawn(art, hot=None, at=None, inks=()):
+def drawn(art, hot=None, at=None, inks=(), sparks=()):
     """The pixels of a typed shape as rows of colours, and its hot spot. `at` is the place of its corner; without
-    one it stands in the middle, and so does the hot spot. `inks` gives letters, or places, their own colour."""
+    one it stands in the middle, and so does the hot spot. `inks` gives letters, or places, their own colour.
+    `sparks` are more letters, each with the place of its corner and its colour."""
     rows, inks = art.strip("\n").split("\n"), dict(inks)
     x0, y0 = at or ((SIDE - WIDE * max(map(len, rows))) // 2, (SIDE - HIGH * len(rows)) // 2)
     hot = hot or (SIDE // 2, SIDE // 2)
     picture = [[None] * SIDE for _ in range(SIDE)]
-    for row, letters in enumerate(rows):
-        for column, letter in enumerate(letters):
-            for y, line in enumerate(LETTERS.get(letter, ())):
-                for x, mark in enumerate(line):
-                    if mark == "#":
-                        px, py = x0 + column * WIDE + x, y0 + row * HIGH + y
-                        near = (px - hot[0]) ** 2 + (py - hot[1]) ** 2 < 49
-                        picture[py][px] = inks.get((column, row)) or inks.get(letter) or colour["lit" if near else "accent"]
+    typed = [
+        (letter, x0 + column * WIDE, y0 + row * HIGH, inks.get((column, row)) or inks.get(letter))
+        for row, letters in enumerate(rows)
+        for column, letter in enumerate(letters)
+    ]
+    for letter, left, top, ink in [*typed, *sparks]:
+        for y, line in enumerate(LETTERS.get(letter, ())):
+            for x, mark in enumerate(line):
+                if mark == "#":
+                    px, py = left + x, top + y
+                    near = (px - hot[0]) ** 2 + (py - hot[1]) ** 2 < 49
+                    picture[py][px] = ink or colour["lit" if near else "accent"]
     return edged(picture), hot
 
 
@@ -120,21 +127,49 @@ arrow = lambda mark="", ink=None: drawn(ARROW + (f" {mark}" if mark else ""), (1
 red = {letter: colour["red"] for letter in LETTERS}
 
 
-def spinner(step):
-    glow = [colour["lit"], colour["accent"], colour["shade"]] + [colour["idle"]] * 5
-    return drawn(SPINNER, inks={place: glow[(step - i) % 8] for i, place in enumerate(AROUND)})
+STEPS = 1 if colour["still"] else 8
+HEAT = [colour["lit"], colour["accent"], colour["shade"]]
+
+
+def burning(step):
+    """The arrow: heat runs down its lines, flames flicker inside, and a spark falls off its tail."""
+    if STEPS == 1:
+        return arrow()
+    lines = {(x, y): HEAT[0] for y, row in enumerate(ARROW.strip("\n").split("\n")) for x in range(len(row)) if x + y in (0, step - 1, step)}
+    flames = [(1, 1), (1, 2), (2, 2)]
+    rows = [list(row) for row in ARROW.strip("\n").split("\n")]
+    for i, (x, y) in enumerate(flames):
+        rows[y][x] = "^*':+*.^"[(step * 3 + i * 5) % 8]
+        lines[x, y] = HEAT[(step + i) % 3]
+    fall = [("*", 15, 16, 0), ("*", 17, 17, 0), ("+", 19, 18, 1), ("+", 20, 20, 1), (".", 21, 21, 1), (".", 22, 23, 2)]
+    sparks = [(letter, x, y, HEAT[heat]) for letter, x, y, heat in fall[step - 1 : step] if step]
+    return drawn("\n".join(map("".join, rows)), (1, 1), (1, 1), lines, sparks)
+
+
+def touching(step):
+    """The hand: heat runs down its finger, and sparks jump off the tip."""
+    if STEPS == 1:
+        return drawn(POINT, (8, 1), (3, 1))
+    finger = {(1, y): HEAT[0] if step % 4 >= y else HEAT[1] for y in (1, 2)}
+    sparks = [("+.'"[i], 3 - 2 * i, 2 + (step // 4) * 2 * i, HEAT[i]) for i in [step % 4 - 1] if i >= 0]
+    return drawn(POINT, (10, 1), (5, 1), finger, sparks)
+
+
+def campfire(step):
+    heat = {"*": HEAT[0], "^": HEAT[0] if step % 2 else HEAT[1], "(": HEAT[1], ")": HEAT[1], "'": HEAT[2], ".": HEAT[1], "=": HEAT[2], "-": HEAT[2]}
+    return drawn(FIRES[step % len(FIRES)], inks=heat)
 
 
 SHAPES = {  # more than one picture: it moves
-    "left_ptr": [arrow()],
+    "left_ptr": [burning(step) for step in range(STEPS)],
     "right_ptr": [drawn("  /|\n / |\n/  |\n~~\\|", (22, 1), (9, 1))],
     "question_arrow": [arrow("?", colour["blue"])],
     "context-menu": [arrow("=", colour["lit"])],
     "copy": [arrow("t", colour["green"])],
     "link": [arrow(">", colour["blue"])],
-    "left_ptr_watch": [arrow(mark, colour["lit"]) for mark in "|/-\\"],
-    "wait": [spinner(step) for step in range(8)],
-    "hand2": [drawn(POINT, (8, 1), (3, 1))],
+    "left_ptr_watch": [arrow(mark, colour["lit"]) for mark in "|/-\\"[:STEPS]],
+    "wait": [campfire(step) for step in range(STEPS)],
+    "hand2": [touching(step) for step in range(STEPS)],
     "hand1": [drawn(OPEN)],
     "grabbing": [drawn(FIST)],
     "xterm": [drawn("-|-\n |\n |\n-|-")],

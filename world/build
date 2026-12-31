@@ -21,5 +21,6 @@ compile cells world.glsl
 compile show
 compile icon
 compile kindle veil.glsl
-compile surge veil.glsl
+compile charge veil.glsl
+compile over
 rm "${out:?}/palette.glsl"

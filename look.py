@@ -58,8 +58,9 @@ def colours_for(accent):
 
 
 def pointer(c):
-    """The colours of cursor.py."""
+    """The colours of cursor.py, and whether it holds still."""
     return {
+        "still": still,
         "name": c["cursor"],
         "lit": mix(c["accent"], c["white"], 0.7),
         "accent": c["accent"],
@@ -72,6 +73,15 @@ def pointer(c):
     }
 
 
+def saving():
+    """Whether the power saver profile is on."""
+    ask = ["busctl", "--system", "get-property", "net.hadess.PowerProfiles", "/net/hadess/PowerProfiles", "net.hadess.PowerProfiles", "ActiveProfile"]
+    try:
+        return "power-saver" in subprocess.run(ask, capture_output=True, text=True, timeout=2).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def quiet(*command):
     subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -80,6 +90,7 @@ try:
     prefs = json.loads(prefs_file.read_text())
 except (OSError, ValueError):
     prefs = {}
+still = not prefs.get("moving", True) or saving()
 wanted = sys.argv[1] if len(sys.argv) > 1 else prefs.get("accent", "ember")
 if wanted not in look["accents"] and not re.fullmatch("#[0-9a-fA-F]{6}", wanted):
     if len(sys.argv) > 1:
@@ -94,7 +105,7 @@ if wanted not in look["accents"]:
 # Render into a new folder, then point `look` at it in one step
 c = colours_for(accent)
 # Programs load a pointer again only under a new name, so it carries the colour and the drawing's checksum
-c["cursor"] = f"cave-{accent[1:]}-{zlib.crc32((CAVE / 'cursor.py').read_bytes()):08x}"
+c["cursor"] = f"cave-{accent[1:]}-{zlib.crc32((CAVE / 'cursor.py').read_bytes()):08x}{'-still' if still else ''}"
 state.mkdir(parents=True, exist_ok=True)
 folder = state / f"look-{accent[1:]}-{os.getpid()}"
 folder.mkdir()

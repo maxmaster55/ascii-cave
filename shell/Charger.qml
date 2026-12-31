@@ -1,8 +1,9 @@
-// The charger comes or goes: a plug slides into its socket or out of it, with the battery below. Coming, it also
-// feeds the fire, and flames run up the screen.
+// The charger comes or goes. A battery in 3D takes the plug, with lightning, and fills up with fire: the picture is
+// world/charge.frag, the number below it is ours. Where nothing may move, a small panel says the same.
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs.cave
 import qs.services
 
 Scope {
@@ -10,14 +11,15 @@ Scope {
 
     property bool shown: false
     property bool plugged: false
-    property bool flames: false
+    property bool playing: false
+    readonly property string says: !plugged ? "unplugged" : Power.status === "full" ? "full" : Power.status === "resting" ? "plugged in" : "charging"
 
     function show(on) {
         if (Panels.locked || !Power.percent) return;
         plugged = on;
-        shown = false; // starts over when it is still there
+        shown = playing = false; // starts over when it is still there
+        if (Power.lively && Scene.world) { playing = true; return; }
         shown = true;
-        flames = on && Power.lively;
         stay.interval = on ? 3200 : 2000;
         stay.restart();
     }
@@ -28,11 +30,37 @@ Scope {
         target: Power
         function onUnpluggedChanged() { if (!starting.running) root.show(!Power.unplugged); }
     }
-    Connections { target: Panels; function onLockedChanged() { root.shown = root.flames = false; } }
+    Connections { target: Panels; function onLockedChanged() { root.shown = root.playing = false; } }
 
     Variants {
-        model: root.flames ? [...Quickshell.screens] : []
-        Veil { name: "surge"; seconds: 1.9; onOver: root.flames = false }
+        model: root.playing ? [Theme.laptop] : []
+
+        Veil {
+            id: scene
+
+            // The fire rises after the blow, a little past the charge and back
+            readonly property real rise: root.plugged ? Math.max(0, Math.min(1, (share * seconds - .55) / 1.5)) : 1
+            readonly property real filled: Power.percent / 100 * (1 - Math.pow(1 - rise, 3))
+
+            name: "charge"
+            seconds: root.plugged ? 4.2 : 2.4
+            more: Qt.vector4d(Power.percent / 100, filled, root.plugged ? 1 : 0, seconds)
+            onOver: root.playing = false
+
+            Column {
+                visible: scene.share * scene.seconds > .3 && scene.share * scene.seconds < scene.seconds - .3
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: Theme.y(Math.round(parent.height / Theme.cellH * .44) + 9)
+                spacing: Theme.cellH
+
+                T {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: Cells.big(String(Math.round(scene.filled * 100)))
+                    color: root.plugged ? Theme.bright : Theme.text
+                }
+                T { anchors.horizontalCenter: parent.horizontalCenter; text: root.says; color: root.plugged ? Theme.accent : Theme.dim }
+            }
+        }
     }
 
     LazyLoader {
@@ -97,7 +125,7 @@ Scope {
             }
             T {
                 x: Theme.x(33); y: Theme.y(6)
-                text: !root.plugged ? "unplugged" : Power.status === "full" ? "full" : Power.status === "resting" ? "plugged in" : "charging"
+                text: root.says
                 color: Theme.dim
             }
         }

@@ -16,8 +16,8 @@ Bar, launcher, control center, settings window, notifications and lock screen, a
 
 | | |
 | --- | --- |
-| ![The cave lights up from one spark](docs/login.gif) | ![A plug slides into its socket and flames rise](docs/charger.gif) |
-| **Login.** A spark falls and the fire lights the cave. | **Charger.** Plug in, and the fire gets fed. |
+| ![The cave lights up from one spark](docs/login.gif) | ![A plug shoots into a 3D battery, lightning runs over the screen and fire fills the battery](docs/charger.gif) |
+| **Login.** A spark falls and the fire lights the cave. | **Charger.** A 3D battery in letters takes the plug and fills with fire. |
 | ![The launcher, with the icon of Blender drawn in characters](docs/launcher.png) | ![The control center over the desktop](docs/control.png) |
 | **Launcher.** App icons are redrawn in letters. | **Control center.** Wi-Fi, Bluetooth, sound, power, music, messages. |
 | ![The settings window, searching for look](docs/settings.png) | ![The lock screen with a large clock](docs/lock.png) |
@@ -106,7 +106,11 @@ cave look ice          # ember, green, ice or pink
 cave look '#b48cff'    # or any colour
 ```
 
-Everything follows at once: the cave, window frames, the mouse pointer (typed out in letters as well) and your apps.
+Everything follows at once: the cave, window frames, the mouse pointer and your apps.
+
+![The pointer burns and drops sparks, the waiting cursor is a campfire, the hand has a hot fingertip](docs/cursor.gif)
+
+The pointer is typed out in letters as well, and it burns. In the power saver profile it holds still.
 The settings window has the same choice under *look*.
 
 ## Match your apps
@@ -148,7 +152,7 @@ These variables go into `systemctl --user edit cave-shell`, or into `programs.as
 | Path | What it is |
 | --- | --- |
 | [`shell/`](shell) | The desktop, in QML for Quickshell. A saved change shows at once. |
-| [`world/`](world) | The cave. A script draws the rock once, and shaders light it and pick a letter for every cell. |
+| [`world/`](world) | The cave. A script draws the rock once, and shaders light it and pick a letter for every cell. The login and charger scenes are here too. |
 | [`look.json`](look.json) | Font, palette and accents. |
 | [`look.py`](look.py), [`apps/`](apps) | Write each app's colour file from the accent. |
 | [`cursor.py`](cursor.py) | Types out the mouse pointer. |

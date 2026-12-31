@@ -47,6 +47,10 @@ Singleton {
     function leave(how) { if (["suspend", "reboot", "poweroff"].includes(how)) Quickshell.execDetached(["systemctl", how]); }
     function readCard() { slot.reload(); } // the kernel does not announce it; Stats calls this while it is on screen
 
+    // The mouse pointer holds still too, see look.py
+    onLivelyChanged: pointer.restart()
+    Timer { id: pointer; interval: 1500; onTriggered: Quickshell.execDetached(["cave", "look"]) }
+
     // One message at 20 % and one at 8 %.
     readonly property int alarm: status !== "discharging" || !percent || percent > 20 ? 0 : percent > 8 ? 1 : 2
     onAlarmChanged: if (alarm) Quickshell.execDetached(["notify-send", "--app-name=battery", "--urgency=" + (alarm > 1 ? "critical" : "normal"),
