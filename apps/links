@@ -1,0 +1,10 @@
+niri/look.kdl niri.kdl
+kitty/look.conf kitty.conf
+fuzzel/look.ini fuzzel.ini
+gtk-3.0/look.css gtk3.css
+gtk-4.0/look.css gtk4.css
+qt5ct/colors/look.conf qt.conf
+qt6ct/colors/look.conf qt.conf
+btop/themes/cave.theme btop.theme
+firefox-look/look.css firefox.css
+open-quickshare/look.css quickshare.css

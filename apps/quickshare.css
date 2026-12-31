@@ -1,0 +1,114 @@
+/* The cave look of Open QuickShare. Filled in by ../look.py; the app loads it over its own styles.
+   Everything stands on the shell's grid of 10 x 20 px cells; what belongs together is half a row apart,
+   the rest a whole one. */
+:root {
+  --color-void: #@ground@;
+  --color-wall: #@ground@;
+  --color-panel: #@ground@;
+  --color-slot: #@raised@;
+  --color-frame: #@line@;
+  --color-frame-lit: #@dim@;
+  --color-text: #@text@;
+  --color-text-dim: #@dim@;
+  --color-focus: #@accent@;
+  --color-gold: #@accent@;
+  --color-earth-4: #@dim@;
+  --color-health: #@warn@;
+  --color-toxic: #@green@;
+  --color-mana: #@ice@;
+
+  /* + - and | as the shell's letters draw them, in the nine parts of a frame */
+  --box: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='60'%3E%3Cpath fill='%23@accent@' d='M2 9h7v1h-7zM5 6h1v8h-1zM13 10h5v1h-5zM22 9h7v1h-7zM25 6h1v8h-1zM5 20h1v18h-1zM25 20h1v18h-1zM2 49h7v1h-7zM5 46h1v8h-1zM13 50h5v1h-5zM22 49h7v1h-7zM25 46h1v8h-1z'/%3E%3C/svg%3E");
+  --dashes: linear-gradient(90deg, transparent 3px, #@accent@ 3px 8px, transparent 8px) 0 10px / 10px 1px repeat-x;
+  --dots: linear-gradient(90deg, transparent 4px, #@faint@ 4px 6px, transparent 6px) 0 14px / 10px 2px repeat-x;
+}
+
+.app, .app * {
+  font: 17px/20px "JetBrainsMono Nerd Font Mono", monospace;
+  letter-spacing: -.2px; /* 10.2 px letters in 10 px cells */
+  text-shadow: none;
+}
+.app ::selection { background: #@text@; color: #@ground@; }
+.app ::-webkit-scrollbar-thumb { background: #@line@; border: solid #@ground@; border-width: 0 4px; }
+
+/* the window and its dialogs: a frame with the title in its top line, and rules across it from wall to wall */
+.app, .app .gg-dialog, .app .gg-toast { position: relative; padding: 20px 0; border: 0; box-shadow: none; }
+.app::before, .gg-dialog::before, .gg-toast::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border: solid transparent; border-width: 20px 10px; border-image: var(--box) 20 10 round;
+}
+.app .gg-bar, .app .gg-dialog > header { height: 20px; margin-top: -20px; background: none; border: 0; position: relative; }
+.app .gg-bar, .app .gg-dialog > header, .section { gap: 10px; padding: 0 30px; }
+.section { background: var(--dashes); margin: 0 -20px; }
+.app .gg-bar > *, .gg-dialog > header > *, .section > * { background: #@ground@; }
+.app .gg-bar > *, .section > .gg-name { gap: 0; }
+.gg-bar > .gg-name, .gg-dialog > header > .gg-name, .section > .gg-name { color: #@accent@; white-space: nowrap; }
+.gg-bar > .gg-name, .gg-dialog > header > .gg-name { text-transform: lowercase; }
+.gg-bar > .gg-name::before, .gg-dialog > header > .gg-name::before, .section > .gg-name::before { content: "[\a0" / ""; }
+.gg-bar > .gg-name::after, .gg-dialog > header > .gg-name::after, .section > .gg-name::after { content: "\a0]" / ""; }
+.section .gg-icon { margin-right: 6px; }
+.app .gg-bar > img { display: none; }
+
+.app .side { padding: 20px 20px; border: 0; }
+.side > p { margin-top: 10px; }
+.app .main { padding: 0 20px; gap: 20px; }
+.app .gg-scrim { padding: 20px 10px; background: #@ground@cc; }
+.app .gg-dialog > .gg-body { padding: 20px; gap: 20px; }
+.app .gg-card { padding: 0; border: 0; gap: 10px; background: none; }
+.app .actions { gap: 10px 20px; }
+.app .stack { gap: 0; }
+.app .nearby > .section { margin-bottom: 10px; }
+.app .nearby { gap: 0; }
+.app .gg-empty { padding: 20px; gap: 0; }
+
+/* everything to press: [ text ], and dark letters on light ground under the pointer or the keyboard */
+.app .gg-btn, .app .gg-iconbtn { width: auto; height: 20px; padding: 0; border: 0; background: #@ground@; color: #@text@; transform: none; transition: none; }
+.app .gg-iconbtn { display: flex; align-items: center; color: #@dim@; }
+.app .gg-btn.primary { color: #@accent@; text-shadow: none; }
+.gg-btn::before { content: "[ " / ""; }
+.gg-btn::after { content: " ]" / ""; }
+.gg-iconbtn::before { content: "[" / ""; margin-right: 3px; }
+.gg-iconbtn::after { content: "]" / ""; margin-left: 3px; }
+.app .gg-row { height: 30px; padding: 0 20px 0 10px; margin: 0 -10px; gap: 10px; border: 0; background: none; transition: none; }
+.app .gg-row > .gg-icon:last-child { color: #@accent@; }
+.app :is(.gg-btn, .gg-iconbtn, .gg-row):is(:hover, :focus-visible) { background: #@text@; }
+.app :is(.gg-btn, .gg-iconbtn, .gg-row):is(:hover, :focus-visible), .app .gg-row:is(:hover, :focus-visible) * { color: #@ground@; }
+
+/* switches and ticks: [x] name ..... note */
+.switch-row { gap: 10px; }
+.app .gg-switch { order: -1; width: 30px; height: 20px; }
+.app .gg-switch i { position: static; border: 0; background: none; color: #@dim@; transition: none; font-style: normal; }
+.app .gg-switch i::after { all: unset; content: "[ ]" / ""; }
+.app .gg-switch input:checked + i { background: none; color: #@accent@; }
+.app .gg-switch input:checked + i::after { content: "[x]" / ""; }
+.app .gg-check { order: -1; width: 30px; height: 20px; background: none; box-shadow: none; white-space: pre; }
+.app .gg-check::before { content: "[ ]" / ""; }
+.app .gg-check:checked { color: #@accent@; }
+.app .gg-check:checked::before { content: "[x]" / ""; }
+.app .gg-check:checked::after { content: none; }
+.app .gg-switch input:focus-visible + i, .app .gg-check:focus-visible { background: #@text@; color: #@ground@; }
+.switch-row:has(> .gg-switch, > .gg-check) { justify-content: flex-start; }
+.switch-row > .note::before { content: ""; flex: 1; margin-right: 10px; background: var(--dots); }
+
+.app .gg-input { height: 20px; padding: 0 10px; border: 0; background-color: #@raised@; }
+.app .gg-input:focus { outline: 1px solid #@accent@; }
+
+/* [####.....] */
+.gg-card > .gg-spinner { height: 20px; align-items: center; }
+.app .gg-cells { height: 20px; gap: 0; }
+.gg-cells::before { content: "[" / ""; }
+.gg-cells::after { content: "]" / ""; }
+.app .gg-cells i { flex: none; width: 10px; background: none; color: #@faint@; font-style: normal; }
+.gg-cells i::before { content: "." / ""; }
+.app .gg-cells i.full { background: none; color: #@accent@; }
+.gg-cells i.full::before { content: "#" / ""; }
+
+.app .gg-dropzone { padding: 20px; gap: 0; background: none; outline: 1px dashed #@line@; outline-offset: -10px; }
+.app .gg-dropzone.over { outline-color: #@green@; }
+.gg-dropzone > .gg-icon { margin: 3px; color: #@accent@; }
+.gg-dropzone > .gg-name { color: #@text@; }
+.app .gg-dropzone > * + .gg-name { margin: 10px 0; }
+.app .gg-dropzone .gg-btn { margin-top: 20px; }
+.app .toasts { left: 20px; right: 20px; bottom: 20px; gap: 0; }
+.app .gg-toast { padding: 20px 20px; gap: 10px; }
+.app .toast-mark { margin-top: 6px; }

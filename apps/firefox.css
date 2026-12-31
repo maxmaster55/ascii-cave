@@ -1,0 +1,112 @@
+/* Firefox in the cave's colours. Filled in by ../look.py; loaded, also while
+   Firefox runs, by firefox/look.js, or at its start as userChrome.css. Web pages are left alone. */
+@-moz-document url-prefix("chrome://"), regexp("about:(?!blank|srcdoc|reader).*") {
+  :root {
+    --look-ground: #@ground@;
+    --look-raised: #@raised@;
+    --look-line: #@line@;
+    --look-dim: #@dim@;
+    --look-text: #@text@;
+    --look-accent: #@accent@;
+
+    color-scheme: dark !important;
+    --font-family-base: "JetBrainsMono Nerd Font", monospace !important;
+
+    --color-accent-primary: var(--look-accent) !important;
+    --color-accent-primary-hover: #@warm@ !important;
+    --color-accent-primary-active: #@bright@ !important;
+    --color-accent-primary-selected: var(--look-accent) !important;
+    --button-text-color-primary: var(--look-ground) !important;
+    --button-text-color-primary-hover: var(--look-ground) !important;
+    --button-text-color-primary-active: var(--look-ground) !important;
+    --focus-outline-color: var(--look-accent) !important;
+    --link-color: #@ice@ !important;
+    --link-color-hover: #@bright@ !important;
+
+    --background-color-canvas: var(--look-ground) !important;
+    --background-color-box: #@raised@80 !important;
+    --text-color: var(--look-text) !important;
+    --text-color-deemphasized: var(--look-dim) !important;
+    --border-color: var(--look-line) !important;
+    --border-color-interactive: var(--look-line) !important;
+    --border-color-card: var(--look-line) !important;
+
+    --border-radius-xsmall: 0px !important;
+    --border-radius-small: 0px !important;
+    --border-radius-medium: 0px !important;
+    --border-radius-large: 0px !important;
+    --button-border-radius: 0px !important;
+
+    /* the new tab page */
+    --newtab-background-color: var(--look-ground) !important;
+    --newtab-background-color-secondary: var(--look-raised) !important;
+    --newtab-text-primary-color: var(--look-text) !important;
+    --newtab-primary-action-background: var(--look-accent) !important;
+  }
+}
+
+/* Firefox's own pages: settings, new tab, downloads, ... */
+@-moz-document regexp("about:(?!blank|srcdoc|reader).*") {
+  * { border-radius: 0 !important; }
+  :root, body, h1, h2, h3, button, input, select { font-family: var(--font-family-base) !important; }
+}
+
+@-moz-document url-prefix("chrome://browser/content/browser.xhtml") {
+  :root {
+    --toolbox-background-color: var(--look-ground) !important;
+    --toolbox-background-color-inactive: var(--look-ground) !important;
+    --toolbox-text-color: var(--look-text) !important;
+    --toolbox-text-color-inactive: var(--look-dim) !important;
+    --toolbar-background-color: var(--look-ground) !important;
+    --toolbar-text-color: var(--look-text) !important;
+    --toolbarbutton-icon-fill: var(--look-text) !important;
+    --toolbarbutton-border-radius: 0px !important;
+    --toolbarbutton-background-color-hover: var(--look-raised) !important;
+    --toolbarbutton-background-color-active: var(--look-line) !important;
+    --chrome-content-separator-color: var(--look-line) !important;
+    --tabs-navbar-separator-color: transparent !important;
+
+    --tab-border-radius: 0px !important;
+    --tab-selected-background-color: var(--look-raised) !important;
+    --tab-selected-text-color: var(--look-accent) !important;
+    --tab-background-color-hover: var(--look-raised) !important;
+    --tab-loading-fill: var(--look-accent) !important;
+
+    --panel-background-color: var(--look-ground) !important;
+    --panel-text-color: var(--look-text) !important;
+    --panel-border-color: var(--look-accent) !important;
+    --panel-border-radius: 0px !important;
+    --sidebar-background-color: var(--look-ground) !important;
+    --sidebar-text-color: var(--look-text) !important;
+    --urlbar-background-color: var(--look-ground) !important;
+    --urlbarview-background-color-selected: var(--look-raised) !important;
+    --urlbarview-background-color-hover: var(--look-raised) !important;
+  }
+
+  #navigator-toolbox, menupopup, panel, #sidebar-main, #sidebar-box {
+    font-family: var(--font-family-base) !important;
+  }
+  #navigator-toolbox { border-bottom: 2px dashed var(--look-line) !important; }
+
+  .tab-background {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+  .tab-background[selected] { border-bottom: 2px solid var(--look-accent) !important; }
+  .tabbrowser-tab:not([selected]) .tab-label { color: var(--look-dim) !important; }
+
+  /* The address bar: a dashed frame, solid in the accent while you type */
+  .urlbar-background, #searchbar {
+    background: var(--look-ground) !important;
+    border: 2px dashed var(--look-line) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+  .urlbar[focused] > .urlbar-background { border: 2px solid var(--look-accent) !important; }
+  .urlbar-input::selection {
+    background: var(--look-accent) !important;
+    color: var(--look-ground) !important;
+  }
+}

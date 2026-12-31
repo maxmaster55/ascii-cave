@@ -1,0 +1,55 @@
+// The cave's window frames. Filled in by ../look.py; included by niri/config.kdl.
+layout {
+    border {
+        on
+        width 2
+        active-color "#@accent@"
+        inactive-color "#@line@"
+        urgent-color "#@warn@"
+    }
+    focus-ring { off; } // a ring outside the frame would be a second outline
+    shadow { off; }
+    insert-hint { color "#@accent@80"; }
+}
+
+cursor {
+    xcursor-theme "@cursor@"
+}
+
+overview {
+    backdrop-color "#@ground@"
+}
+
+window-rule {
+    geometry-corner-radius 0
+    clip-to-geometry true
+}
+
+prefer-no-csd
+
+// Shaders get no time, only progress: CHANGES is how often a character changes over the
+// whole animation, at 14 a second. Change it along with duration-ms.
+animations {
+    window-open {
+        duration-ms 260
+        curve "linear"
+        custom-shader r"
+            const float CHANGES = 3.64;
+            @decode@
+            vec4 open_color(vec3 coords_geo, vec3 size_geo) {
+                return decoded(coords_geo, size_geo, niri_clamped_progress);
+            }
+        "
+    }
+    window-close {
+        duration-ms 200
+        curve "linear"
+        custom-shader r"
+            const float CHANGES = 2.8;
+            @decode@
+            vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+                return decoded(coords_geo, size_geo, 1.0 - niri_clamped_progress);
+            }
+        "
+    }
+}

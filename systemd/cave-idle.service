@@ -1,0 +1,8 @@
+[Unit]
+Description=Locks the cave before sleep and on loginctl lock-session
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=@swayidle@ -w before-sleep "@bin@/cave lock" lock "@bin@/cave lock"
+Restart=always
+RestartSec=1

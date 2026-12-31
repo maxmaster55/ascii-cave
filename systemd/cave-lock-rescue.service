@@ -1,0 +1,18 @@
+# Takes over the lock when the shell cannot keep it: it crashed five times, or did not answer `cave lock`. Does
+# nothing while the screen is not locked. Afterwards the shell gets another chance.
+[Unit]
+Description=Lock screen for when the cave shell fails
+PartOf=graphical-session.target
+# it must never give up while the screen is locked
+StartLimitIntervalSec=0
+
+[Service]
+# started means that the screen is locked
+Type=notify
+NotifyAccess=all
+ExecCondition=@bin@/cave is-locked
+ExecStart=@bin@/cave rescue
+ExecStopPost=@bin@/cave rescued
+# also when something ends it; after a good password the condition says no
+Restart=always
+RestartSec=1

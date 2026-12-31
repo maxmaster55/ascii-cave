@@ -1,0 +1,32 @@
+// The ASCII cave in niri. Add  include "cave.kdl"  at the end of your config.kdl.
+// Keys here win over the same keys above; change them as you like, this copy is yours.
+
+include "look.kdl" // window frames, animations and the mouse pointer, in the accent colour
+
+cursor {
+    xcursor-size 16
+    hide-when-typing
+}
+
+spawn-at-startup "cave" "start"
+
+// The settings window.
+window-rule {
+    match app-id="^org.quickshell$" title="^settings$"
+    open-floating true
+    default-column-width { fixed 1400; }
+    default-window-height { fixed 900; }
+}
+
+binds {
+    Mod+D hotkey-overlay-title="Open the Launcher" { spawn "cave" "launcher"; }
+    Mod+S hotkey-overlay-title="Open the Control Center" { spawn "cave" "control"; }
+    Mod+Shift+S hotkey-overlay-title="Open the Settings" { spawn "cave" "settings"; }
+    Super+Alt+L hotkey-overlay-title="Lock the Screen" { spawn "cave" "lock"; }
+
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "cave" "volume-up"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "cave" "volume-down"; }
+    XF86AudioMute        allow-when-locked=true { spawn "cave" "volume-mute"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "cave" "brightness-up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "cave" "brightness-down"; }
+}

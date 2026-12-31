@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# build <look.json> <output folder>: the data pictures and shaders the shell finds through CAVE_WORLD.
+# Needs node and qsb (Qt Shader Tools). `make` runs it.
+set -euo pipefail
+look=$(realpath "$1") out=$2
+mkdir -p "$out"; out=$(realpath "$out")
+cd "$(dirname "$(realpath "$0")")"
+
+node bake.js "$look" "$out"
+
+# compile <pass> <file>...: the shared files go in front. Qt takes the GLSL 330 variant on a normal computer.
+compile() {
+  local name=$1; shift
+  { echo '#version 440'; cat "$out/palette.glsl" tools.glsl "$@" "$name.frag"; } >"$out/$name.frag"
+  qsb --glsl "300 es,330" -o "$out/$name.frag.qsb" "$out/$name.frag"
+  rm "${out:?}/${name:?}.frag"
+}
+compile heights world.glsl
+compile shadows world.glsl
+compile cells world.glsl
+compile show
+compile icon
+compile kindle veil.glsl
+compile surge veil.glsl
+rm "${out:?}/palette.glsl"

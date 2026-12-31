@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# The ASCII cave: starts the shell, and does what the keys in niri.kdl ask for.
+# Volume and brightness work without the shell, which only shows the change.
+set -euo pipefail
+
+if [ -z "${CAVE_HOME:-}" ]; then
+  root=$(dirname "$(dirname "$(readlink -f "$0")")")
+  CAVE_HOME=$root/share/ascii-cave
+  if [ ! -e "$CAVE_HOME" ]; then CAVE_HOME=$root; fi # run from a clone, after `make`
+fi
+export CAVE_HOME CAVE_WORLD=${CAVE_WORLD-$CAVE_HOME/built}
+runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)} # Home Manager may run `cave look` before the first login
+flag=$runtime/cave-lock # open, locking or locked, see shell/Lock.qml
+
+shell() { quickshell ipc -p "$CAVE_HOME/shell" call "$@"; }
+volume() { wpctl set-volume --limit 1 @DEFAULT_AUDIO_SINK@ "$1"; }
+brightness() { brightnessctl --quiet --class=backlight --min-value=1 set "$1"; }
+
+# Links the colour files to where the apps look for them. Leaves every file of yours alone.
+setup() {
+  local config=${XDG_CONFIG_HOME:-$HOME/.config} look=${XDG_STATE_HOME:-$HOME/.local/state}/cave/look place file
+  python3 "$CAVE_HOME/look.py"
+  while read -r place file; do
+    if [ -e "$config/$place" ] && [ ! -L "$config/$place" ]; then echo "left alone: $config/$place"; continue; fi
+    mkdir -p "$(dirname "$config/$place")"
+    ln -sfn "$look/$file" "$config/$place"
+  done <"$CAVE_HOME/apps/links"
+  if [ ! -e "$config/niri/cave.kdl" ]; then cp "$CAVE_HOME/niri.kdl" "$config/niri/cave.kdl"; chmod u+w "$config/niri/cave.kdl"; fi
+  echo "Now add this line at the end of $config/niri/config.kdl and log in again:"
+  echo '  include "cave.kdl"'
+}
+
+case ${1:-} in
+start) # at login; the last session may have ended while it was locked
+  echo open >"$flag"
+  echo dark >"$runtime/cave-fire" # the shell lights it once, see shell/Kindle.qml
+  systemctl --user reset-failed cave-shell.service cave-lock-rescue.service 2>/dev/null || true
+  systemctl --user start cave-shell.service cave-idle.service
+  ;;
+launcher | control | settings) shell "$1" toggle ;;
+# Returns once the screen is locked, because sleep waits for this. logind waits 5 seconds at most.
+lock)
+  if [ "$(cat "$flag")" = locked ]; then exit; fi
+  timeout 3 quickshell ipc -p "$CAVE_HOME/shell" call lock lock &
+  for _ in {1..30}; do
+    sleep 0.1
+    if [ "$(cat "$flag")" = locked ]; then exit; fi
+  done
+  echo "The shell does not lock, using swaylock" >&2
+  echo locking >"$flag"
+  systemctl --user start cave-lock-rescue.service
+  ;;
+volume-up) volume 5%+ ;;
+volume-down) volume 5%- ;;
+volume-mute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+brightness-up) brightness 5%+ ;;
+brightness-down) brightness 5%- ;;
+look) exec python3 "$CAVE_HOME/look.py" "${@:2}" ;;
+setup) setup ;;
+
+# For the services in systemd/
+run) QT_QPA_PLATFORMTHEME="" exec quickshell -p "$CAVE_HOME/shell" ;;
+is-locked) [ "$(cat "$flag")" != open ] ;;
+rescue)
+  told() { read -r && echo locked >"$flag" && systemd-notify --ready; }
+  exec swaylock -c 0b0b10 --ready-fd 3 3> >(told)
+  ;;
+rescued)
+  # Only a good password ends swaylock like this, and nothing else may say `open`
+  [ "${SERVICE_RESULT:-}/${EXIT_CODE:-}/${EXIT_STATUS:-}" = success/exited/0 ] || exit 0
+  echo open >"$flag"
+  systemctl --user reset-failed cave-shell.service
+  systemctl --user --no-block start cave-shell.service
+  ;;
+*)
+  echo "cave start|launcher|control|settings|lock|volume-up|volume-down|volume-mute|brightness-up|brightness-down|look [colour]|setup" >&2
+  exit 1
+  ;;
+esac

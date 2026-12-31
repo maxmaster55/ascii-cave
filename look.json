@@ -1,0 +1,34 @@
+{
+  "font": {
+    "family": "JetBrainsMono Nerd Font Mono",
+    "px": 17,
+    "cellW": 10,
+    "cellH": 20
+  },
+  "colours": {
+    "ground": "#0b0b10",
+    "raised": "#2a2c40",
+    "line": "#3f4460",
+    "faint": "#565a7a",
+    "mute": "#787c9e",
+    "dim": "#9396b3",
+    "text": "#dcd9e6",
+    "bright": "#fff1c4",
+    "warm": "#ffc56a",
+    "teal": "#6fd6c8",
+    "warn": "#ff7468"
+  },
+  "accents": {
+    "ember": "#f28f38",
+    "green": "#7ddc6f",
+    "ice": "#7cc7ff",
+    "pink": "#ff7fa8"
+  },
+  "cave": {
+    "ember": ["#2b1814", "#4d261b", "#833f20", "#c06226", "#f28f38", "#ffc56a", "#fff1c4"],
+    "cool": ["#1c1d2a", "#2a2c40", "#3f4460", "#8d92b4"],
+    "teal": ["#1c4148", "#36898c", "#8ff0df"],
+    "blue": ["#15243a", "#2b4a6b"],
+    "white": "#fffdf2"
+  }
+}

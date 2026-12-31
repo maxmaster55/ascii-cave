@@ -1,0 +1,61 @@
+/* The cave's colours for GTK 4 and libadwaita. Filled in by ../look.py; import it in your gtk.css. */
+@define-color accent_color #@accent@;
+@define-color accent_bg_color #@accent@;
+@define-color accent_fg_color #@ground@;
+@define-color destructive_bg_color #@warn@;
+@define-color destructive_fg_color #@ground@;
+@define-color error_bg_color #@warn@;
+@define-color error_fg_color #@ground@;
+@define-color window_bg_color #@ground@;
+@define-color window_fg_color #@text@;
+@define-color view_bg_color #@ground@;
+@define-color view_fg_color #@text@;
+@define-color headerbar_bg_color #@ground@;
+@define-color headerbar_fg_color #@text@;
+@define-color popover_bg_color #@raised@;
+@define-color popover_fg_color #@text@;
+@define-color card_bg_color #@raised@;
+@define-color card_fg_color #@text@;
+@define-color dialog_bg_color #@ground@;
+@define-color dialog_fg_color #@text@;
+@define-color overview_bg_color #@raised@;
+@define-color overview_fg_color #@text@;
+@define-color sidebar_bg_color #@raised@;
+@define-color sidebar_fg_color #@text@;
+@define-color secondary_sidebar_bg_color #@ground@;
+@define-color secondary_sidebar_fg_color #@text@;
+/* the focus outline of a theme that uses this name */
+@define-color gg_focus #@accent@;
+
+:root {
+  --accent-color: #@accent@;
+  --accent-bg-color: #@accent@;
+  --accent-fg-color: #@ground@;
+  --destructive-bg-color: #@warn@;
+  --destructive-fg-color: #@ground@;
+  --error-color: #@warn@;
+  --error-bg-color: #@warn@;
+  --error-fg-color: #@ground@;
+  --warning-color: #@warm@;
+  --warning-bg-color: #@warm@;
+  --warning-fg-color: #@ground@;
+  --success-color: #@green@;
+  --success-bg-color: #@green@;
+  --success-fg-color: #@ground@;
+  --window-bg-color: #@ground@;
+  --window-fg-color: #@text@;
+  --view-bg-color: #@ground@;
+  --view-fg-color: #@text@;
+  --headerbar-bg-color: #@ground@;
+  --headerbar-fg-color: #@text@;
+  --popover-bg-color: #@raised@;
+  --popover-fg-color: #@text@;
+  --card-bg-color: #@raised@;
+  --card-fg-color: #@text@;
+  --dialog-bg-color: #@ground@;
+  --dialog-fg-color: #@text@;
+  --overview-bg-color: #@raised@;
+  --overview-fg-color: #@text@;
+  --sidebar-bg-color: #@raised@;
+  --sidebar-fg-color: #@text@;
+}

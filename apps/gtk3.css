@@ -1,0 +1,28 @@
+/* The cave's colours for GTK 3. Filled in by ../look.py; import it in your gtk.css. */
+@define-color accent_color #@accent@;
+@define-color accent_bg_color #@accent@;
+@define-color accent_fg_color #@ground@;
+@define-color destructive_bg_color #@warn@;
+@define-color destructive_fg_color #@ground@;
+@define-color error_bg_color #@warn@;
+@define-color error_fg_color #@ground@;
+@define-color window_bg_color #@ground@;
+@define-color window_fg_color #@text@;
+@define-color view_bg_color #@ground@;
+@define-color view_fg_color #@text@;
+@define-color headerbar_bg_color #@ground@;
+@define-color headerbar_fg_color #@text@;
+@define-color popover_bg_color #@raised@;
+@define-color popover_fg_color #@text@;
+@define-color card_bg_color #@raised@;
+@define-color card_fg_color #@text@;
+@define-color dialog_bg_color #@ground@;
+@define-color dialog_fg_color #@text@;
+@define-color overview_bg_color #@raised@;
+@define-color overview_fg_color #@text@;
+@define-color sidebar_bg_color #@raised@;
+@define-color sidebar_fg_color #@text@;
+@define-color secondary_sidebar_bg_color #@ground@;
+@define-color secondary_sidebar_fg_color #@text@;
+/* the focus outline of a theme that uses this name */
+@define-color gg_focus #@accent@;

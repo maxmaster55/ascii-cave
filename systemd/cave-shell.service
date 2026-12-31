@@ -1,0 +1,15 @@
+# Started by `cave start`, not by every session.
+[Unit]
+Description=The ASCII cave shell
+After=graphical-session.target
+PartOf=graphical-session.target
+OnFailure=cave-lock-rescue.service
+StartLimitIntervalSec=30
+StartLimitBurst=5
+
+[Service]
+ExecStart=@bin@/cave run
+Restart=always
+RestartSec=1
+# OnFailure only after the fifth crash, not after each
+RestartMode=direct
